@@ -2,14 +2,14 @@
 
 An ESP32 in a living room publishes temperature, light and presence over MQTT; a FastAPI backend stores it; a Next.js site shows it live.
 
-That Next.js site is also my portfolio -> [https://saikham.vercel.app](https://saikham.vercel.app)
+That Next.js site is also my portfolio: [saikham.vercel.app](https://saikham.vercel.app)
 
 ## Status
 
 | Tier      | State                                                        |
 |-----------|--------------------------------------------------------------|
 | Web       | Deployed on Vercel, running on mock data                     |
-| Firmware  | Planned                                                      |
+| Firmware  | Reads DHT22, LDR and PIR over serial                                                      |
 | Backend   | Local MQTT broker + fake device                              |
 
 ## Repository layout
@@ -55,3 +55,7 @@ Watch the messages in a second terminal:
 ```bash
 docker compose exec mosquitto mosquitto_sub -t 'devices/#' -v
 ```
+
+## Build the firmware
+
+See [firmware/README.md](firmware/README.md) for wiring, upload steps and light calibration.
