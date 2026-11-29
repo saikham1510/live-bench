@@ -94,3 +94,17 @@
 - The script waits for the broker's CONNACK before publishing, so `online` always arrives before the first reading.
 - Keepalive 15 s on the fake device, so a frozen device shows as offline within about 25 s (1.5 x keepalive, plus the broker's check delay). The firmware's value is decided in B2.
 - QoS 1 on both topics. paho holds QoS 1 messages in memory while the broker is down and sends them, with their original timestamps, after it reconnects.
+
+## Firmware basics (Stage B · B1, Nov 2026)
+- PlatformIO with the official `espressif32` platform pinned at 8.0.0 (Arduino-ESP32 core 3.3.12). PlatformIO added core 3 support in October 2026, so the community pioarduino fork isn't needed. Libraries are pinned too.
+- Breadboards: a 38-pin ESP32 is too wide for one breadboard, so it sits across two: top pins in row g of the top one, the other pins in row d of the bottom one. That leaves one free hole per pin (row f). Every pin in use is in the top row (V5, GND, 27, 26, 34, 3V3), so all wiring stays on the top breadboard: long runs go along its upper half and hop the groove with a short jumper.
+- Parts sit on the breadboard where they can: the DHT22 stands at the far end, away from the ESP32's metal can (it warms up with Wi-Fi); the LDR and resistor plug straight into the rails. The PIR hangs off on three jumpers because its pins come out beside its tall parts.
+- A 470 µF capacitor sits across the 3.3 V rails from the start, to steady the supply when Wi-Fi transmissions is up and running.
+- Pins: DHT22 on GPIO 26, PIR on GPIO 27, LDR on GPIO 34. The DHT22 uses GPIO 26 instead of GPIO 4 so it's in the same pin row as everything else. The LDR uses an ADC1 pin; GPIO 26 and 27 are used as digital pins. Wiring table in `firmware/README.md`.
+- Power: DHT22 and LDR on 3.3 V; the PIR on V5 because the HC-SR501 needs at least 4.5 V. Its output is 3.3 V, so it's safe for the ESP32.
+- `loop()` never blocks: a `millis()` schedule instead of `delay()`, so the PIR is checked thousands of times a second.
+- Presence is latched: `true` if the PIR fired at any time since the last report, as the contract defines it. The PIR is set to repeat trigger with the shortest hold; the firmware does the remembering. The on-board LED copies the PIR for debugging.
+- Light: average of 16 samples, mapped to 0–100 between measured dark and bright values and clamped. The raw value is printed for calibration only and never leaves the device.
+- A failed DHT22 read prints `null`, never 0.
+- `now - lastReportMs >= interval` (unsigned subtraction) keeps working when `millis()` wraps after 49.7 days.
+- Reports every 5 s while testing; the contract's 60 s comes when Wi-Fi and MQTT are ready.
