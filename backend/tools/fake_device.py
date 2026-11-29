@@ -2,7 +2,8 @@
 
 Stands in for the ESP32, and stays useful afterwards for testing the backend without hardware. Follows docs/api-contract.md, "MQTT payloads".
 
-Run from backend/ with the virtualenv active:
+Run from backend/ with the virtualenv active and .env loaded:
+    set -a; source .env; set +a
     python tools/fake_device.py --interval 5
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import threading
 import time
@@ -78,6 +80,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--host", default="127.0.0.1", help="broker address")
     parser.add_argument("--port", type=int, default=1883)
     parser.add_argument("--device-id", default="bench-01")
+    parser.add_argument("--username", help="MQTT username (default: device id)")
+    parser.add_argument(
+        "--password",
+        default=os.environ.get("MQTT_DEVICE_PASSWORD"),
+        help="MQTT password (default: $MQTT_DEVICE_PASSWORD)",
+    )
     parser.add_argument(
         "--interval",
         type=float,
@@ -102,7 +110,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=0,
         help="after N readings, freeze without disconnecting (tests the last will)",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.username is None:
+        args.username = args.device_id 
+    return args
 
 
 def clock() -> str:
@@ -111,6 +122,11 @@ def clock() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if not args.password:
+        print("No MQTT password. Load backend/.env")
+        print("or pass --password.")
+        return 1
+    
     telemetry_topic, status_topic = topics(args.device_id)
     rng = random.Random()
     connected = threading.Event()
@@ -119,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     client = mqtt.Client(
         mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-{args.device_id}"
     )
+
+    client.username_pw_set(args.username, args.password)
 
     # Last will
     client.will_set(status_topic, "offline", qos=1, retain=True)
@@ -157,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if refused:
         print(f"The broker refused the connection: {refused[0]}.")
+        print(f"Check the password for user `{args.username}` in backend/.env.")
         client.loop_stop()
         return 1
 

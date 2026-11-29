@@ -4,7 +4,7 @@ import random
 import re
 from datetime import datetime, timedelta, timezone
 
-from fake_device import make_reading, topics
+from fake_device import make_reading, parse_args, topics
 
 START = datetime(2026, 11, 24, 0, 0, tzinfo=timezone.utc)
 CONTRACT_FIELDS = {
@@ -58,3 +58,11 @@ def test_failed_reads_are_null_never_zero_or_minus_one():
     readings = a_day_of_readings(null_rate=1.0)
     assert all(r["temperature"] is None for r in readings)
     assert all(r["light_level"] is None for r in readings)
+
+def test_username_defaults_to_device_id():
+    args = parse_args(["--device-id", "bench-02", "--password", "x"])
+    assert args.username == "bench-02"
+
+def test_password_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv("MQTT_DEVICE_PASSWORD", "from-env")
+    assert parse_args([]).password == "from-env"
