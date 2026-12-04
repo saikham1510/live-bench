@@ -1,4 +1,4 @@
-// Live Bench firmware, read sensors and print them over serial
+// Live Bench firmware, read sensors and publish them over MQTT
 
 #include <Arduino.h>
 #include <DHT.h>
@@ -15,7 +15,7 @@ constexpr uint8_t LDR_PIN = 34;  // LDR divider midpoint.
 
 // --- Timing ---
 #ifdef LIVE_BENCH_FAST
-constexpr uint32_t REPORT_INTERVAL_MS = 5000; // evn esp32dev_fast: bench testing
+constexpr uint32_t REPORT_INTERVAL_MS = 5000; // env esp32dev_fast: bench testing
 #else
 constexpr uint32_t REPORT_INTERVAL_MS = 60000; // the contract's 60 s
 #endif
