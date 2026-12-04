@@ -80,7 +80,7 @@ namespace {
 
         // Blocks until CONNACK or timeout.
         if (!mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASS)) {
-            Serial.printf("failed: %s (%d%d), retry in %lu s\n", failureReason(), (int)mqtt.lastError(), (int)mqtt.returnCode(), 
+            Serial.printf("failed: %s (%d/%d), retry in %lu s\n", failureReason(), (int)mqtt.lastError(), (int)mqtt.returnCode(), 
             (unsigned long)(MQTT_RETRY_MS / 1000));
 
             return;
@@ -118,7 +118,7 @@ void connectionBegin() {
 void connectionLoop() {
     // -- Wi-Fi (reconnects by itself; only log changes) ---
     wl_status_t wifiStatus = WiFi.status();
-    bool wifiUp = WiFi.status() == WL_CONNECTED;
+    bool wifiUp = wifiStatus == WL_CONNECTED;
     if (wifiUp != wifiWasUp) {
         wifiWasUp = wifiUp;
         if (wifiUp) {
