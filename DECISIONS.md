@@ -108,3 +108,22 @@
 - A failed DHT22 read prints `null`, never 0.
 - `now - lastReportMs >= interval` (unsigned subtraction) keeps working when `millis()` wraps after 49.7 days.
 - Reports every 5 s while testing; the contract's 60 s comes when Wi-Fi and MQTT are ready.
+
+
+## Wi-Fi and MQTT (Stage B · B2, Nov 2026)
+- MQTT library: arduino-mqtt (`256dpi/MQTT`) 2.6.0. The contract needs QoS 1 publishes and a last will; PubSubClient only publishes QoS 0. arduino-mqtt does both over the normal `WiFiClient`, and its calls wait for the broker: `connect()` returns after the CONNACK, and a QoS 1 `publish()` returns `true` only after the PUBACK. Also looked at: ESP-IDF's built-in esp-mqtt (own task, auto-reconnect, outbox, but a C config struct and callbacks on another task) and espMqttClient (async, needs AsyncTCP).
+- JSON with ArduinoJson 7.4.3. Temperature is rounded as a double, so 29.4 goes out as `29.4`, not `29.39999962`. A whole number goes out as `29` (no `.0`), which is still a JSON number.
+- Three source files: `main.cpp` (sensors, schedule), `telemetry.cpp` (JSON only, no hardware calls, so it can be tested on a PC), `connection.cpp` (Wi-Fi, NTP, MQTT).
+- Wi-Fi and MQTT secrets live in `include/secrets.h` (gitignored); `include/secrets.example.h` is the tracked template. The build stops with a clear error if `secrets.h` is missing.
+- Status: retained `online` on every connect and reconnect; retained `offline` as the last will, both QoS 1, same as the fake device. When Wi-Fi drops, the firmware closes its socket without an MQTT DISCONNECT, so the broker still publishes the last will (a clean DISCONNECT cancels it and would leave `online` stuck).
+- Keepalive 15 s, same as the fake device: an unplugged board shows `offline` about 25 s later.
+- While Wi-Fi is down, serial shows the reason every 10 s (`network not found`, `connect failed`, …). Added after the first real run failed silently: the phone hotspot's name had a curly apostrophe (`’`), so the SSID in `secrets.h` didn't match.
+- Broker retry every 5 s, with a 2 s TCP timeout. A failed attempt can pause `loop()` for up to 2 s; the PIR's output stays high for longer than that, so a motion pulse isn't missed.
+- No buffering yet: a reading taken while Wi-Fi or the broker is down is dropped and serial says `NOT sent`. Buffering comes next.
+- Timestamps from NTP (`sg.pool.ntp.org`, `pool.ntp.org`, `time.google.com`), in UTC. The field is left out until the clock is past 1 Jan 2026, as the contract says.
+- `uptime_s` comes from the 64-bit `esp_timer`, not `millis()`, so it doesn't wrap after 49.7 days.
+- PIR warm-up: `presence` is `null` for report windows that start in the first 60 s after power-up, instead of a guess.
+- Two PlatformIO environments: `esp32dev` (60 s) and `esp32dev_fast` (5 s, `-D LIVE_BENCH_FAST`). `default_envs` builds only `esp32dev`.
+- Local broker: anonymous access off. Mosquitto 2.1's `password-file` and `acl-file` plugins, because 2.1 deprecates the old `password_file` / `acl_file` options. `bench-01` may only write its own two topics; `backend` may only read `devices/+/telemetry` and `devices/+/status`. The password file is gitignored; the ACL file has no secrets and is tracked.
+- The broker's port is published on all interfaces so the ESP32 on the hotspot can reach the laptop. The laptop's firewall allows TCP 1883 on private networks only. No TLS on the local bench; TLS and per-device credentials come with the hosted broker.
+- The fake device logs in as its device id (`bench-01`) with the password from `MQTT_DEVICE_PASSWORD` in `backend/.env` (gitignored).

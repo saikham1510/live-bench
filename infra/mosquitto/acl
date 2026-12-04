@@ -1,0 +1,12 @@
+# Who may use which topics on the local Live Bench broker.
+# A user gets only what is listed under it; everything else is refused.
+
+# The bench device (ESP32 or the fake device): writes its own two topics only.
+user bench-01
+topic write devices/bench-01/telemetry
+topic write devices/bench-01/status
+
+# The backend: reads every device, writes nothing.
+user backend
+topic read devices/+/telemetry
+topic read devices/+/status

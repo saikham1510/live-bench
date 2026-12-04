@@ -1,3 +1,6 @@
 # PlatformIO build output and editor files
 .pio/
 .vscode/
+
+# Wi-Fi and MQTT passwords
+include/secrets.h

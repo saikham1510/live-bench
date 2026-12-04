@@ -2,6 +2,10 @@
 
 #include <Arduino.h>
 #include <DHT.h>
+#include <esp_timer.h>
+
+#include "connection.h"
+#include "telemetry.h"
 
 // --- Pins (GPIO numbers) ---
 constexpr uint8_t LED_PIN = 2;   // blue on-board LED
@@ -10,8 +14,12 @@ constexpr uint8_t PIR_PIN = 27;  // HC-SR501 OUT
 constexpr uint8_t LDR_PIN = 34;  // LDR divider midpoint. 
 
 // --- Timing ---
-// 5 s for quicker testing, Real device reports every 60 s.
-constexpr uint32_t REPORT_INTERVAL_MS = 5000;
+#ifdef LIVE_BENCH_FAST
+constexpr uint32_t REPORT_INTERVAL_MS = 5000; // evn esp32dev_fast: bench testing
+#else
+constexpr uint32_t REPORT_INTERVAL_MS = 60000; // the contract's 60 s
+#endif
+constexpr uint32_t PIR_WARMUP_MS = 60000; // HC-SR501 warm-up after power-up
 
 // --- LDR calibration ---
 constexpr int LDR_DARK_RAW = 125;
@@ -21,6 +29,8 @@ DHT dht(DHT_PIN, DHT22);
 
 uint32_t lastReportMs = 0;
 bool presenceSeen = false;
+bool pirWarm = false;            // true once the warm-up is over
+bool windowStartedWarm = false;  // PIR was warm when this report window began
 
 // Temperature in Celsius, or NAN if read failed
 float readTemperature() {
@@ -42,18 +52,46 @@ int toLightLevel(int raw) {
     return constrain(level, 0, 100);
 }
 
+// Seconds since power-up. 64-bit esp_timer, no 49.7-day wrap like millis().
+uint32_t uptimeSeconds() {
+    return (uint32_t)(esp_timer_get_time() / 1000000);
+}
+
 void report() {
-    float temperature = readTemperature();
     int lightRaw = readLightRaw();
 
-    Serial.printf("[%6lus] ", millis() / 1000);
-    if(isnan(temperature)) {
+    char timestamp[21];  // "2026-11-29T14:05:00Z" + '\0'
+    bool clockSet = clockIsSet();
+    if (clockSet) {
+        utcTimestamp(timestamp, sizeof timestamp);
+    }
+
+    Reading r;
+    r.deviceId = DEVICE_ID;
+    r.timestamp = clockSet ? timestamp : nullptr;
+    r.temperature = readTemperature();
+    r.lightLevel = toLightLevel(lightRaw);
+    r.presenceKnown = windowStartedWarm;
+    r.presence = presenceSeen;
+    r.rssi = wifiRssi();
+    r.uptimeS = uptimeSeconds();
+
+    char json[256];
+    size_t length = buildTelemetry(r, json, sizeof json);
+    bool sent = length > 0 && publishTelemetry(json);
+
+    // Readable line (raw LDR for calibration only), then the JSON as sent.
+    Serial.printf("[%6lus] ", (unsigned long)r.uptimeS);
+    if (isnan(r.temperature)) {
         Serial.print("temp=null");
     } else {
-        Serial.printf("temp=%.1f C", temperature);
-    } 
-    Serial.printf("  light=%d %% (raw %d)", toLightLevel(lightRaw), lightRaw);
-    Serial.printf(" presence=%s\n:", presenceSeen ? "true" : "false");
+        Serial.printf("temp=%.1f C", r.temperature);
+    }
+    Serial.printf("  light=%d %% (raw %d)", r.lightLevel, lightRaw);
+    Serial.printf("  presence=%s", !r.presenceKnown ? "null" : (r.presence ? "true" : "false"));
+    Serial.printf("  rssi=%d", r.rssi);
+    Serial.println(sent ? "  -> sent" : "  -> NOT sent");
+    Serial.printf("          %s\n", length > 0 ? json : "(JSON too big for the buffer)");
 }
 
 void setup() {
@@ -61,12 +99,20 @@ void setup() {
     pinMode(LED_PIN, OUTPUT);
     pinMode(PIR_PIN, INPUT);
     dht.begin();
-    delay(2000); // DHT22 needs time after power-up
     Serial.println();
     Serial.println("Live Bench: Hello from ESP32");
+    connectionBegin(); // Wi-Fi joins during the delay
+    delay(2000);      // DHT22 needs time after power-up
 }
 
 void loop() {
+    connectionLoop();
+
+    if (!pirWarm && millis() >= PIR_WARMUP_MS) {
+        pirWarm = true;
+        Serial.println("PIR: warmed up");
+    }
+
     bool pirHigh = digitalRead(PIR_PIN) == HIGH;
     digitalWrite(LED_PIN, pirHigh ? HIGH : LOW);
     if (pirHigh) {
@@ -77,6 +123,7 @@ void loop() {
     if (now - lastReportMs >= REPORT_INTERVAL_MS) {
         lastReportMs = now;
         report();
-        presenceSeen = false; // start a fresh window
+        presenceSeen = false;          // start a fresh window
+        windowStartedWarm = pirWarm;   // windows starting in warm-up report null
     }
 }
