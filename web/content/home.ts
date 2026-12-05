@@ -38,6 +38,7 @@ export const about = {
     { label: "Right now", value: "TP Final-year Major Project: Evacuee Monitoring on a Jetson Edge device" },
     { label: "Looking for", value: "Junior Embedded / Full-stack Software Engineering roles from 2027 April" },
     { label: "Studying", value: "Diploma in Computer Engineering (T13), graduating 2027" },
+    { label: "CCA", value: "Sub-committee member, TP International Students Group (TPISG), since Apr 2024" },
   ],
 };
 

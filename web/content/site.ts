@@ -14,6 +14,7 @@ export type NavLink = { label: string; href: string; currentFrom?: string };
 export const navLinks: NavLink[] = [
     { label: "Work", href: "/#work", currentFrom: "/projects/" },
     { label: "About", href: "/#about" },
+    { label: "Experience", href: "/#experience" },
     { label: "Skills", href: "/#skills" },
     { label: "Contact", href: "/#contact" },
 ];
