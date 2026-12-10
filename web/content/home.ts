@@ -75,7 +75,7 @@ export const skillGroups: SkillGroup[] = [
     shownIn: [{ label: "CBM internship" }, { label: "Evacuee Monitoring System" }],
   },
   {
-    title: "Tooling and ops",
+    title: "Tooling",
     skills: ["Git", "Linux", "Docker", "pytest"],
     shownIn: [{ label: "Live Bench", href: "/projects/live-bench" }],
   },
