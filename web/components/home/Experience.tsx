@@ -23,7 +23,7 @@ export function Experience() {
                         </p>
 
                         <div className="flex flex-col gap-3 sm:col-start-2 sm:row-start-2">
-                            <p className="max-w-[640px] leading-relaxed text-ink-soft">{job.summary}</p>
+                            <p className="max-w-[680px] leading-relaxed text-ink-soft">{job.summary}</p>
                             <ul className="flex flex-col max-w-[680px] list-disc gap-1.5 pl-5 leading-relaxed text-ink-soft marker:text-muted">
                                 {job.bullets.map((bullet) => (
                                     <li key={bullet}>{bullet}</li>
