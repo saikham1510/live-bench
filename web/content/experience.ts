@@ -18,7 +18,7 @@ export const jobs: Job[] = [
         dates: "Mar - Aug 2026",
         kind: "Internship",
         summary:
-            "Connected the company's existing task management system to Open-RMF. Tasks travel over MQTT to robots in a Gazebo simulation, which carry them out and report progress back.",
+            "Connected the company's work-order system to Open-RMF, so robots in a Gazebo simulation carry out work orders and report progress back.",
         bullets: [
             "Built the webhook where the company's work-order system sends new jobs: it checks each one and posts it to an MQTT broker.",
             "With the team, built the bridge on the robot side that picks those jobs up, runs them as Open-RMF tasks and reports progress back.",
@@ -33,7 +33,7 @@ export const jobs: Job[] = [
         dates: "Aug - Oct 2026",
         kind: "Contract",
         summary:
-            "Built a Windows meeting note-taker with one teammate, on top of the open-source TalkTrack app. It transcribes and summarises meetings on the computer itself.",
+            "Adapted an open-source meeting recorder into a pilot app for staff, with one teammate.",
         bullets: [
             "Moved its transcription and AI summaries from staff laptops to the company's own servers.",
             "Built AI meeting minutes with action items, including for meetings too long for one request.",
