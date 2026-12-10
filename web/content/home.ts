@@ -51,7 +51,7 @@ type SkillGroup = {
 };
 
 export const skillsIntro =
-  "Grouped the same way the Live Bench stack is layered, with the project that proves each one.";
+  "What I've used, and where";
 
 export const skillGroups: SkillGroup[] = [
   {
@@ -61,8 +61,8 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Backend and data",
-    skills: ["Python", "FastAPI", "MQTT", "PostgreSQL", "TimescaleDB"],
-    shownIn: [{ label: "Live Bench", href: "/projects/live-bench" }, { label: "Evacuee Monitoring System" }],
+    skills: ["Python", "MQTT", "Mosquitto", "Java", "C#", "ASP.NET", "SQL Server"],
+    shownIn: [{ label: "Live Bench", href: "/projects/live-bench" }, { label: "Yummyverse" }],
   },
   {
     title: "Frontend",
@@ -70,8 +70,13 @@ export const skillGroups: SkillGroup[] = [
     shownIn: [{ label: "Live Bench" }],
   },
   {
+    title: "Robotics and AI",
+    skills: ["ROS 2", "Open-RMF", "Gazebo", "Computer vision", "ONNX", "TensorRT", "NVIDIA Jetson"],
+    shownIn: [{ label: "CBM internship" }, { label: "Evacuee Monitoring System" }],
+  },
+  {
     title: "Tooling and ops",
-    skills: ["Git", "Linux", "TLS"],
+    skills: ["Git", "Linux", "Docker", "pytest"],
     shownIn: [{ label: "Live Bench", href: "/projects/live-bench" }],
   },
 ];

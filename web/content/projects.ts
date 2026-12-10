@@ -47,7 +47,7 @@ export const projects: Project[] = [
         slug: "robot-fleet-integration",
         title: "CBM internship",
         summary: "Connected an existing Central Management Task System to Open-RMF: tasks travel over MQTT to robots in a Gazebo simulation, which carry them out and report progress back.",
-        tags: ["Python", "C++", "ROS 2", "Open-RMF", "MQTT"],
+        tags: ["Python", "ROS 2", "Open-RMF", "MQTT"],
         featured: true,
         status: "writeup-pending",
         meta: "Y3 Internship Project",
@@ -60,7 +60,7 @@ export const projects: Project[] = [
     {
         slug: "meeting-note-taker",
         title: "Meeting note-taker",
-        summary: "A Windows app that transcribes meetings locally with an ASR model, then summarises them using local AI. Built with one teammate during a short contract at CBM, on top of the open-source TalkTrack application.",
+        summary: "A Windows app that records meetings and gets a transcript and AI summary from the company's own servers. Built with one teammate during a short contract at CBM, on top of the open-source TalkTrack application.",
         tags: ["Python"],
         featured: false,
         status: "shipped",
