@@ -7,7 +7,7 @@ import { TagList } from "@/components/site/TagList";
 export function Skills() {
     return (
         <Section id="skills" title="Skills" intro={skillsIntro} tone="surface">
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-5">
                 {skillGroups.map((group) => (
                     <div key={group.title} className="flex flex-col gap-3.5 border-t-2 border-ink pt-4">
                         <h3 className="text-base font-semibold lg:text-[17px]">{group.title}</h3>
